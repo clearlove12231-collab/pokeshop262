@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "../globals.css";
 
 export const metadata: Metadata = {
-  title: "Samurai Sword Tokyo (clone)",
-  description: "Local clone of the Samurai Sword Tokyo Pokemon quick-order page",
+  title: "PokeShop - 일본 포켓몬·원피스 카드 TCG 스토어",
+  description: "정품 일본·한국판 포켓몬 및 원피스 TCG 부스터 박스를 빠르게 주문할 수 있는 PokeShop 공식 스토어입니다.",
 };
 
 export default function RootLayout({

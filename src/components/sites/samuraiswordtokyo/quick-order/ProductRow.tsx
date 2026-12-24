@@ -1,6 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
+import { CHRISTMAS_DISCOUNT_PERCENT, isChristmasSaleActive } from "../christmas";
 import { CURRENCY_SYMBOL, formatAmount, offerPrice, type OfferPrice as Price } from "../price";
 import { RsStars } from "../stars";
 import { useStore } from "../store";
@@ -19,23 +20,51 @@ function PriceAmount({ won, bdi }: { won: number; bdi?: boolean }) {
   return <span className="woocommerce-Price-amount amount">{bdi ? <bdi>{inner}</bdi> : inner}</span>;
 }
 
+const MONTH_KO: Record<string, number> = {
+  january: 1,
+  february: 2,
+  march: 3,
+  april: 4,
+  may: 5,
+  june: 6,
+  july: 7,
+  august: 8,
+  september: 9,
+  october: 10,
+  november: 11,
+  december: 12,
+};
+
+function formatReleaseDate(text?: string): string {
+  if (!text) return "";
+  const m = text.trim().match(/^([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})$/);
+  if (!m) return text;
+  const month = MONTH_KO[m[1].toLowerCase()];
+  if (!month) return text;
+  return `${m[3]}년 ${month}월 ${Number(m[2])}일`;
+}
+
 function Badges({ product, onSale }: { product: Product; onSale: boolean }) {
+  const xmas = isChristmasSaleActive();
+  const hasPriced = product.offers.some((o) => o.priceState === "priced");
   if (product.preorder) {
     return (
       <span className="sst-qo__badges">
-        <span className="sst-qo__badge sst-qo__badge--pre">예약 주문 · 발송 예정일 {product.releaseText}</span>
+        {xmas && hasPriced && <span className="sst-qo__badge ps-xmas-badge">🎄 {CHRISTMAS_DISCOUNT_PERCENT}% OFF</span>}
+        <span className="sst-qo__badge sst-qo__badge--pre">예약 주문 · 발송 예정일 {formatReleaseDate(product.releaseText)}</span>
       </span>
     );
   }
   const inStock = product.offers.some((o) => o.stockState === "in");
   return (
     <span className="sst-qo__badges">
+      {xmas && hasPriced && inStock && <span className="sst-qo__badge ps-xmas-badge">🎄 {CHRISTMAS_DISCOUNT_PERCENT}% OFF</span>}
       {product.promoBadges?.map((badge) => (
         <span key={badge} className="sst-qo__badge sst-qo__badge--promo">
           {badge}
         </span>
       ))}
-      {onSale && <span className="sst-qo__badge sst-qo__badge--sale">세일</span>}
+      {onSale && !xmas && <span className="sst-qo__badge sst-qo__badge--sale">세일</span>}
       {product.hot && <span className="sst-qo__badge sst-qo__badge--hot">인기</span>}
       {inStock ? (
         <span className="sst-qo__badge sst-qo__badge--in">재고 있음</span>
@@ -76,7 +105,7 @@ function OfferPrice({ price }: { price: Price | null }) {
   );
 }
 
-function OfferCell({ product, offer }: { product: Product; offer: Offer }) {
+function OfferCell({ product, offer, onNoShrinkInfo }: { product: Product; offer: Offer; onNoShrinkInfo?: () => void }) {
   const { qtyFor, setQty } = useStore();
   const qty = qtyFor(offer.variantId);
   const name = offer.cartName ?? product.name;
@@ -121,7 +150,7 @@ function OfferCell({ product, offer }: { product: Product; offer: Offer }) {
           inputMode="numeric"
           enterKeyHint="done"
           autoComplete="off"
-          aria-label={`Quantity: ${name}`}
+          aria-label={`수량: ${name}`}
           onChange={(e) => setQty(line, Number(e.target.value))}
           onFocus={(e) => e.currentTarget.select()}
         />
@@ -133,7 +162,7 @@ function OfferCell({ product, offer }: { product: Product; offer: Offer }) {
   } else if (offer.actionKind === "not-sold") {
     action = (
       <span className="sst-qo__not-sold" data-qo-action-state="quote">
-        This item is currently not sold on this site.
+        현재 판매 중인 상품이 아닙니다.
       </span>
     );
   } else {
@@ -156,9 +185,19 @@ function OfferCell({ product, offer }: { product: Product; offer: Offer }) {
     >
       <div className={cardClass} data-qo-action-state={offer.action} data-qo-sale={sale ? 1 : 0}>
         <div className="sst-qo__offer-info">
-          <span className="sst-qo__offer-label" {...(offer.type === "noshrink" ? { title: "NO SHRINK란?" } : {})}>
-            {offer.label}
-          </span>
+          {offer.type === "noshrink" ? (
+            <button
+              type="button"
+              className="sst-qo__offer-label ps-noshrink-trigger"
+              title="슈링크 없음(No Shrink)이란?"
+              aria-label="슈링크 없음 안내 보기"
+              onClick={onNoShrinkInfo}
+            >
+              {offer.label}
+            </button>
+          ) : (
+            <span className="sst-qo__offer-label">{offer.label}</span>
+          )}
           <span className={`sst-qo__offer-stock sst-qo__stock--${offer.stockState}`}>{offer.stockText}</span>
           <OfferPrice price={price} />
         </div>
@@ -168,7 +207,7 @@ function OfferCell({ product, offer }: { product: Product; offer: Offer }) {
   );
 }
 
-export function ProductRow({ product }: { product: Product }) {
+export function ProductRow({ product, onNoShrinkInfo }: { product: Product; onNoShrinkInfo?: () => void }) {
   const { img, rating } = product;
   // The source marks sale rows; keep that only while a struck-through price is actually shown.
   const onSale = product.sale && product.offers.some((o) => offerPrice(product, o)?.regular);
@@ -228,7 +267,7 @@ export function ProductRow({ product }: { product: Product }) {
         </div>
       </td>
       {product.offers.map((o) => (
-        <OfferCell key={o.variantId || o.type} product={product} offer={o} />
+        <OfferCell key={o.variantId || o.type} product={product} offer={o} onNoShrinkInfo={onNoShrinkInfo} />
       ))}
     </tr>
   );

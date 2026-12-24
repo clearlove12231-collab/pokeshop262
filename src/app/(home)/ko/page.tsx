@@ -3,8 +3,8 @@ import { parseFamily } from "@/components/sites/samuraiswordtokyo/families";
 import { SamuraiSwordHome } from "@/components/sites/samuraiswordtokyo/SamuraiSwordHome";
 
 export const metadata: Metadata = {
-  title: "일본 포켓몬 카드/TCG 스토어 - Samurai Sword Tokyo",
-  description: "도쿄에서 발송되는 미개봉 일본 포켓몬 카드와 TCG 상품.",
+  title: "PokeShop - 일본 포켓몬·원피스 카드/TCG 스토어",
+  description: "정품 일본·한국판 포켓몬 카드와 원피스 TCG 부스터 박스를 빠르게 주문할 수 있는 PokeShop 스토어입니다.",
 };
 
 /** Clone of https://samuraiswordtokyo.com/ko/?qo_tab=pokemon|onepiece */

@@ -1,0 +1,758 @@
+/*
+ * PokeShop Remodel Stylesheet
+ * Loaded after samuraiswordtokyo.css / reviews.css via SiteChrome.tsx.
+ * Fixes UI bugs, polishes visual hierarchy, adds footer/navigation/modal/back-to-top,
+ * and leaves cart/payment flows untouched.
+ */
+
+/* 1. Header brand lockup & navigation */
+.ps-header {
+  border-bottom: 1px solid #eceef2;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.ps-header__main {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+}
+
+.ps-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: #111827;
+}
+
+.ps-brand:hover {
+  color: #111827;
+}
+
+.ps-brand__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.ps-brand__text strong {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #111827;
+}
+
+.ps-brand__text small {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #9e2c5f;
+  margin-top: 2px;
+}
+
+.ps-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.ps-nav a {
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #374151;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+
+.ps-nav a:hover {
+  background: #faf3f7;
+  color: #9e2c5f;
+}
+
+@media (max-width: 900px) {
+  .ps-header__main {
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    grid-template-areas:
+      "brand actions"
+      "nav nav" !important;
+    gap: 8px 12px !important;
+    min-height: auto !important;
+    padding: 8px 0 6px !important;
+  }
+
+  .ps-brand {
+    grid-area: brand;
+  }
+
+  .ps-header__main .sst-actions {
+    grid-area: actions;
+    justify-self: end;
+  }
+
+  .ps-nav {
+    grid-area: nav;
+    justify-content: flex-start;
+    gap: 4px;
+    padding-top: 6px;
+    border-top: 1px solid #f1f5f9;
+    overflow-x: auto;
+  }
+
+  .ps-nav a {
+    padding: 5px 11px;
+    font-size: 12.5px;
+  }
+
+  .ps-brand__text strong {
+    font-size: 15px;
+  }
+
+  .ps-brand__text small {
+    font-size: 9px;
+  }
+}
+
+/* 2. Korean typography: prevent awkward mid-word breaks */
+.sst-qo__pname,
+.sst-qo__table tbody tr > td:first-child .sst-qo__pname,
+.sst-qo__badge,
+.sst-qo__label,
+.sst-hrb__verified-long,
+.sst-hrb__photos-label {
+  word-break: keep-all !important;
+  overflow-wrap: break-word;
+}
+
+/* 3. Custom accessible sort dropdown (eliminates native select arrow glitches) & filter polish */
+html body .sst-qo .sst-qo__group.sst-psa-stock-on .sst-qo__filters .sst-qo__sort.ps-sort-wrap,
+.sst-qo__sort.ps-sort-wrap {
+  position: relative !important;
+  display: block !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+}
+
+button.ps-sort-btn {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px;
+  width: 100%;
+  height: 36px;
+  min-height: 36px;
+  padding: 0 11px !important;
+  border: 1px solid #d1d5db !important;
+  border-radius: 8px !important;
+  background: #ffffff !important;
+  color: #111827 !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+button.ps-sort-btn:hover {
+  border-color: #9ca3af !important;
+  background: #ffffff !important;
+  color: #111827 !important;
+}
+
+button.ps-sort-btn:focus-visible {
+  outline: none;
+  border-color: #9e2c5f !important;
+  box-shadow: 0 0 0 3px rgba(158, 44, 95, 0.12);
+}
+
+.ps-sort-btn__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ps-sort-btn__chev {
+  flex: 0 0 auto;
+  color: #6b7280;
+  transition: transform 0.16s ease;
+}
+
+.ps-sort-btn__chev.is-open {
+  transform: rotate(180deg);
+}
+
+.ps-sort-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 60;
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+}
+
+.ps-sort-menu li {
+  margin: 0;
+  padding: 0;
+}
+
+button.ps-sort-option {
+  display: flex !important;
+  align-items: center;
+  justify-content: flex-start !important;
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 10px !important;
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  color: #374151 !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  text-align: left;
+  cursor: pointer;
+}
+
+button.ps-sort-option:hover {
+  background: #f8fafc !important;
+  color: #111827 !important;
+}
+
+button.ps-sort-option.is-selected {
+  background: #faf3f7 !important;
+  color: #9e2c5f !important;
+  font-weight: 700 !important;
+}
+
+.sst-qo__search {
+  height: 36px !important;
+  border-radius: 8px !important;
+  border-color: #d1d5db !important;
+}
+
+.sst-qo__search:focus {
+  border-color: #9e2c5f !important;
+  box-shadow: 0 0 0 3px rgba(158, 44, 95, 0.12);
+}
+
+.ps-toolbar-shell {
+  margin-bottom: 10px !important;
+}
+
+.ps-toolbar-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+button.ps-toolbar-reset {
+  min-height: 28px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid #e5c3d3;
+  background: #faf3f7;
+  color: #9e2c5f;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+button.ps-toolbar-reset:hover {
+  background: #9e2c5f;
+  color: #ffffff;
+}
+
+/* 4. Quick Section Jump Bar */
+.ps-section-jump {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 10px 14px;
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+.ps-section-jump__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #334155;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.ps-section-jump__pill:hover {
+  border-color: #9e2c5f;
+  color: #9e2c5f;
+  background: #faf3f7;
+}
+
+.ps-section-jump__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.ps-section-jump__pill:hover .ps-section-jump__count {
+  background: #f3dce7;
+  color: #9e2c5f;
+}
+
+.sst-qo__group[id^="group-"] {
+  scroll-margin-top: 88px;
+}
+
+/* 5. Unified global empty state when filters match 0 items across all groups */
+.ps-global-empty {
+  margin: 20px 0 36px;
+  padding: 44px 20px;
+  text-align: center;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 14px;
+}
+
+.ps-global-empty__title {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.ps-global-empty__sub {
+  margin: 0 0 18px;
+  font-size: 13.5px;
+  color: #6b7280;
+}
+
+button.ps-global-empty__btn {
+  min-height: 38px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 1px solid #9e2c5f;
+  background: #9e2c5f;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button.ps-global-empty__btn:hover {
+  background: #7a2149;
+}
+
+/* 6. Fix Out-of-Stock visual semantics across desktop & mobile (no longer green!) */
+html body .sst-qo:not(.sst-qo--list) .sst-qo__offer-cell .sst-qo__offer-stock.sst-qo__stock--out,
+html
+  body
+  .sst-qo:not(.sst-qo--list)
+  tr[data-handle]
+  .sst-qo__offer-cell:not([data-qo-action-state="quote"]):not([data-qo-action-state="coming-soon"])
+  .sst-qo__offer-stock.sst-qo__stock--out {
+  color: #94a3b8 !important;
+  font-weight: 600 !important;
+}
+
+html body .sst-qo:not(.sst-qo--list) td[data-qo-stock-state="out"] .sst-qo__offer-card {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+
+html body .sst-qo:not(.sst-qo--list) td[data-qo-stock-state="out"] .sst-qo__offer-price {
+  color: #64748b !important;
+}
+
+html body .sst-qo .sst-qo__badge--out {
+  border-color: #e2e8f0 !important;
+  background: #f1f5f9 !important;
+  color: #64748b !important;
+}
+
+html body .sst-qo:not(.sst-qo--list) tr[data-qo-stock-total="0"] {
+  background: #fcfcfd !important;
+}
+
+html body .sst-qo:not(.sst-qo--list) tr[data-qo-stock-total="0"] .sst-qo__img {
+  opacity: 0.62;
+  filter: saturate(0.7);
+}
+
+html body .sst-qo:not(.sst-qo--list) tr[data-qo-stock-total="0"] .sst-qo__pname {
+  color: #64748b !important;
+}
+
+/* 7. Interactive "슈링크 없음 (i)" button reset + Modal */
+button.ps-noshrink-trigger {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--sst-accent, #9e2c5f);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+button.ps-noshrink-trigger:hover,
+button.ps-noshrink-trigger:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  outline: none;
+}
+
+button.ps-noshrink-trigger:focus-visible {
+  box-shadow: 0 0 0 2px rgba(158, 44, 95, 0.35);
+  border-radius: 4px;
+}
+
+.ps-info-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(3px);
+}
+
+.ps-info-modal__panel {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  padding: 26px 24px 22px;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #111827;
+  box-shadow: 0 24px 56px rgba(15, 23, 42, 0.28);
+  word-break: keep-all;
+}
+
+button.ps-info-modal__close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 1px solid #e5e7eb;
+  border-radius: 999px;
+  background: #f9fafb;
+  color: #4b5563;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+button.ps-info-modal__close:hover {
+  background: #f3f4f6;
+  color: #111827;
+}
+
+.ps-info-modal__eyebrow {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #faf3f7;
+  color: #9e2c5f;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.ps-info-modal__title {
+  margin: 0 0 10px;
+  font-size: 19px;
+  font-weight: 800;
+  color: #111827;
+}
+
+.ps-info-modal__desc {
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #374151;
+}
+
+.ps-info-modal__list {
+  margin: 0 0 20px;
+  padding: 14px 16px 14px 32px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #334155;
+  display: grid;
+  gap: 8px;
+}
+
+button.ps-info-modal__ok {
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: #9e2c5f;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button.ps-info-modal__ok:hover {
+  background: #7a2149;
+}
+
+/* 8. Modern subtle polish on cards & lazy status */
+.sst-qo__lazy {
+  font-size: 12.5px;
+  color: #6b7280;
+  padding: 12px 0;
+}
+
+/* 9. Storefront Footer */
+.ps-footer {
+  margin-top: 56px;
+  border-top: 1px solid #e5e7eb;
+  background: #fafafa;
+  color: #374151;
+  word-break: keep-all;
+}
+
+.ps-footer__inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 36px 20px 28px;
+}
+
+.ps-footer__trust {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding-bottom: 28px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.ps-footer__trust-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  background: #ffffff;
+  border: 1px solid #eceef2;
+  border-radius: 12px;
+}
+
+.ps-footer__trust-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: #faf3f7;
+  color: #9e2c5f;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.ps-footer__trust-item strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 3px;
+}
+
+.ps-footer__trust-item p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #6b7280;
+}
+
+.ps-footer__grid {
+  display: grid;
+  grid-template-columns: 1.4fr 0.8fr 1.2fr 1fr;
+  gap: 28px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.ps-footer__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: #111827;
+  font-size: 18px;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.ps-footer__logo img {
+  border-radius: 999px;
+}
+
+.ps-footer__desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #6b7280;
+}
+
+.ps-footer__col h3 {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #111827;
+}
+
+.ps-footer__col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.ps-footer__col li {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #6b7280;
+}
+
+.ps-footer__col a {
+  color: #374151;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.ps-footer__col a:hover {
+  color: #9e2c5f;
+  text-decoration: underline;
+}
+
+.ps-footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding-top: 20px;
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.ps-footer__bottom p {
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .ps-footer__trust {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .ps-footer__grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px 18px;
+  }
+
+  .ps-footer__brand {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .ps-footer__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 10. Floating Back-to-Top button */
+button.ps-back-top {
+  position: fixed;
+  right: 20px;
+  bottom: 24px;
+  z-index: 40;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 48px;
+  height: 48px;
+  min-height: 48px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(158, 44, 95, 0.25);
+  background: rgba(255, 255, 255, 0.96);
+  color: #9e2c5f;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+button.ps-back-top:hover {
+  background: #9e2c5f;
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+@media (max-width: 600px) {
+  .ps-footer__inner {
+    padding-bottom: 76px;
+  }
+
+  button.ps-back-top {
+    right: 14px;
+    bottom: 18px;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+}

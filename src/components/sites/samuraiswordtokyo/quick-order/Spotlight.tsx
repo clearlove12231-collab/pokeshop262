@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 import "./spotlight.css";
+import { CHRISTMAS_DISCOUNT_PERCENT, isChristmasSaleActive } from "../christmas";
 import { formatWon, offerPrice } from "../price";
 import { SPOTLIGHT_BANNER_IMG, SPOTLIGHT_PRODUCT } from "../shop";
 import { useStore } from "../store";
@@ -16,6 +17,7 @@ export function Spotlight() {
   const offer = product.offers[0];
   const price = offerPrice(product, offer);
   const qty = qtyFor(offer.variantId);
+  const xmas = isChristmasSaleActive();
   const badges = [...(product.promoBadges ?? []), offer.label];
 
   const add = () => {
@@ -40,6 +42,7 @@ export function Spotlight() {
       </div>
       <div className="sst-spot__body">
         <div className="sst-spot__badges">
+          {xmas && <span className="sst-spot__badge ps-spot-xmas-badge">🎄 크리스마스 {CHRISTMAS_DISCOUNT_PERCENT}% OFF</span>}
           {badges.map((badge, i) => (
             <span key={badge} className={i === 0 ? "sst-spot__badge sst-spot__badge--best" : "sst-spot__badge"}>
               {badge}
@@ -49,7 +52,12 @@ export function Spotlight() {
         <h2 id="sst-spot-name" className="sst-spot__name">
           {product.name}
         </h2>
-        {price && <p className="sst-spot__price">{formatWon(price.pay)}</p>}
+        {price && (
+          <div className="ps-spot-price-wrap">
+            {price.regular && <del className="ps-spot-price-regular">{formatWon(price.regular)}</del>}
+            <p className="sst-spot__price">{formatWon(price.pay)}</p>
+          </div>
+        )}
         <button type="button" className="sst-spot__add" onClick={add} disabled={qty >= offer.max}>
           {qty > 0 ? `장바구니 담기 (${qty}개 담김)` : "장바구니 담기"}
         </button>

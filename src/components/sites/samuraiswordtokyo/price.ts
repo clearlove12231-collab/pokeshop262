@@ -8,6 +8,7 @@
  * same product's sealed offer. Products of a game tab listed in FAMILY_DISCOUNT
  * cost that much less again.
  */
+import { applyChristmasDiscountWon, isChristmasSaleActive } from "./christmas";
 import type { Family } from "./families";
 import type { Offer, Product } from "./types";
 
@@ -73,24 +74,34 @@ export interface OfferPrice {
   regular?: number;
 }
 
-/**
- * Price shown for an offer, or null when the source shows none ("ASK" / missing).
- * A no-shrink offer is priced from the same product's sealed offer: its paid
- * price minus NOSHRINK_DISCOUNT, rounded to ROUND_STEP, always below the sealed price.
- */
-export function offerPrice(product: Product, offer: Offer): OfferPrice | null {
+function baseOfferPrice(product: Product, offer: Offer): OfferPrice | null {
   if (offer.priceState !== "priced") return null;
   // Owner-added products are priced in won directly (no conversion, markup or tab discount).
   if (offer.priceWon) return { pay: offer.priceWon };
   if (offer.type === "noshrink") {
     const sealed = product.offers.find((o) => o.type === "sealed" && o.priceState === "priced");
-    const sealedPay = sealed ? offerPrice(product, sealed)?.pay : undefined;
+    const sealedPay = sealed ? baseOfferPrice(product, sealed)?.pay : undefined;
     if (sealedPay) return { pay: Math.min(roundWon(sealedPay * (1 - NOSHRINK_DISCOUNT)), sealedPay - ROUND_STEP) };
   }
   const family = familyOf(product);
   const pay = familyWon(offer.priceYen, family);
   const regular = offer.saleRegularYen ? familyWon(offer.saleRegularYen, family) : 0;
   return regular && regular !== pay ? { pay, regular } : { pay };
+}
+
+/**
+ * Price shown for an offer, or null when the source shows none ("ASK" / missing).
+ * A no-shrink offer is priced from the same product's sealed offer: its paid
+ * price minus NOSHRINK_DISCOUNT, rounded to ROUND_STEP, always below the sealed price.
+ * During the Christmas sale window, applies an additional 10% discount across all items.
+ */
+export function offerPrice(product: Product, offer: Offer): OfferPrice | null {
+  const base = baseOfferPrice(product, offer);
+  if (!base) return null;
+  if (!isChristmasSaleActive()) return base;
+  const discounted = applyChristmasDiscountWon(base.pay);
+  const regular = base.regular && base.regular > discounted ? base.regular : base.pay;
+  return regular !== discounted ? { pay: discounted, regular } : { pay: discounted };
 }
 
 /** Number part only, e.g. 100,000 (product cards render the symbol separately). */
@@ -105,5 +116,6 @@ export function formatWon(won: number): string {
 
 /** Full label for a source price in yen at a game tab's shop prices, e.g. ¥10,000 → ₩100,000 (Pokemon). */
 export function formatPrice(yen: number, family: Family): string {
-  return formatWon(familyWon(yen, family));
+  const won = familyWon(yen, family);
+  return formatWon(isChristmasSaleActive() ? applyChristmasDiscountWon(won) : won);
 }

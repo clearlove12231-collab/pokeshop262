@@ -14,3 +14,22 @@ div.sst-rvp-product {
 div.sst-rvp-product-card:hover {
   border-color: var(--rvp-line);
 }
+
+/* Balanced thumbnail presentation & clean Korean word-wrapping on reviews page */
+.sst-rvp-product-card img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  padding: 4px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #f1f5f9;
+}
+
+.sst-rvp-product-card__name,
+.sst-rvp-product__name,
+.sst-rvp-intro,
+.sst-review-disclosure p {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}

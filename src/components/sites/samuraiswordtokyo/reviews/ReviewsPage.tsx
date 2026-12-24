@@ -1,6 +1,8 @@
 /* eslint-disable @next/next/no-img-element */
 import "./reviews.css";
 import "./clone.css";
+import "../remodel.css";
+import "../christmas.css";
 import { Fragment } from "react";
 import { SiteChrome } from "../SiteChrome";
 import { RsStars } from "../stars";
@@ -250,7 +252,7 @@ export function ReviewsPage({ category, query }: { category: ReviewCategory; que
             <div className="sst-page-content">
               <section className="sst-rvp" id="sst-rvp" data-sst-rvp="0.2.0">
                 <p className="sst-rvp-intro">
-                  이 페이지의 리뷰는 Samurai Sword Tokyo에서 해당 상품을 구매한 고객이 작성했습니다. 개인정보 보호를 위해 이름은 줄여서 표시하며, 사진과 영상은 리뷰 작성자가 공유한 것입니다.
+                  이 페이지의 리뷰는 PokeShop에서 해당 상품을 구매한 고객이 작성했습니다. 개인정보 보호를 위해 이름은 줄여서 표시하며, 사진과 영상은 리뷰 작성자가 공유한 것입니다.
                 </p>
                 <Summary q={q} category={category} />
                 <div className="sst-review-disclosure">
