@@ -19,11 +19,11 @@ export function isChristmasSaleActive(now: Date | number = Date.now()): boolean 
 }
 
 /**
- * Applies the 10% Christmas discount cleanly to a KRW amount.
- * Base shop prices are multiples of ₩5,000, so ×0.9 yields clean ₩500 steps
- * (e.g. ₩70,000 → ₩63,000, ₩95,000 → ₩85,500, ₩100,000 → ₩90,000).
+ * Applies the 10% Christmas discount to a KRW amount and truncates below ₩1,000
+ * (e.g. ₩135,000 × 0.9 = ₩121,500 → ₩121,000, ₩65,000 → ₩58,000, ₩90,000 → ₩81,000).
  */
 export function applyChristmasDiscountWon(won: number): number {
   if (won <= 0) return 0;
-  return Math.max(100, Math.round((won * (1 - CHRISTMAS_DISCOUNT)) / 100) * 100);
+  const discounted = Math.round(won * (1 - CHRISTMAS_DISCOUNT));
+  return Math.max(1000, Math.floor(discounted / 1000) * 1000);
 }
