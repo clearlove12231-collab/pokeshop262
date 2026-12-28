@@ -33,6 +33,13 @@ export const NOSHRINK_DISCOUNT = 0.15;
  */
 export const FAMILY_DISCOUNT: Partial<Record<Family, number>> = { onepiece: 0.15 };
 
+/**
+ * Site-wide base price discount (0.10 = 10% off), applied across all products
+ * on top of the standard shop price and rounded to ROUND_STEP (₩5,000) —
+ * e.g. ₩100,000 → ₩90,000, ₩70,000 → ₩65,000.
+ */
+export const BASE_DISCOUNT = 0.1;
+
 export const CURRENCY_SYMBOL = "₩";
 
 const roundWon = (won: number) => Math.round(won / ROUND_STEP) * ROUND_STEP;
@@ -57,11 +64,16 @@ export function yenForWon(won: number): number {
   return Math.round(Math.max(0, won - PRICE_MARKUP_WON) / (JPY_TO_KRW * PRICE_FACTOR));
 }
 
-/** Shop price on a game tab: shopWon() less that tab's FAMILY_DISCOUNT, rounded to ROUND_STEP. */
+function applyBaseDiscount(won: number): number {
+  return won && BASE_DISCOUNT ? Math.max(ROUND_STEP, roundWon(won * (1 - BASE_DISCOUNT))) : won;
+}
+
+/** Shop price on a game tab: shopWon() less FAMILY_DISCOUNT and BASE_DISCOUNT, rounded to ROUND_STEP. */
 export function familyWon(yen: number, family: Family): number {
   const won = shopWon(yen);
   const discount = FAMILY_DISCOUNT[family] ?? 0;
-  return won && discount ? Math.max(ROUND_STEP, roundWon(won * (1 - discount))) : won;
+  const afterFamily = won && discount ? Math.max(ROUND_STEP, roundWon(won * (1 - discount))) : won;
+  return applyBaseDiscount(afterFamily);
 }
 
 /** Game tab of a product, from its group id (e.g. "onepiece-box"). */
@@ -76,8 +88,8 @@ export interface OfferPrice {
 
 function baseOfferPrice(product: Product, offer: Offer): OfferPrice | null {
   if (offer.priceState !== "priced") return null;
-  // Owner-added products are priced in won directly (no conversion, markup or tab discount).
-  if (offer.priceWon) return { pay: offer.priceWon };
+  // Owner-added products are priced in won directly (with the site-wide BASE_DISCOUNT applied).
+  if (offer.priceWon) return { pay: applyBaseDiscount(offer.priceWon) };
   if (offer.type === "noshrink") {
     const sealed = product.offers.find((o) => o.type === "sealed" && o.priceState === "priced");
     const sealedPay = sealed ? baseOfferPrice(product, sealed)?.pay : undefined;
