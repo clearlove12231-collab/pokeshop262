@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { CHRISTMAS_DISCOUNT_PERCENT, isChristmasSaleActive } from "./christmas";
+import { NEWYEAR_DISCOUNT_PERCENT, isNewYearSaleActive } from "./newyear";
 import { useStore } from "./store";
 
 /**
@@ -10,9 +11,10 @@ import { useStore } from "./store";
 export function SiteHeader() {
   const { cartCount, setCartOpen } = useStore();
   const xmas = isChristmasSaleActive();
+  const ny = isNewYearSaleActive();
 
   return (
-    <header className={`sst-header ps-header${xmas ? " ps-header--xmas" : ""}`}>
+    <header className={`sst-header ps-header${xmas ? " ps-header--xmas" : ""}${ny ? " ps-header--ny" : ""}`}>
       <div className="sst-container sst-header__main ps-header__main">
         <a className="sst-brand ps-brand" href="/ko?qo_tab=pokemon">
           <span className="ps-brand__avatar">
@@ -24,11 +26,21 @@ export function SiteHeader() {
                 <circle cx="31.5" cy="9.5" r="3.4" fill="#ffffff" stroke="#e5e7eb" strokeWidth="0.8" />
               </svg>
             )}
+            {ny && (
+              <svg className="ps-ny-crown" viewBox="0 0 32 24" aria-hidden="true" focusable="false">
+                <path d="M3 19 L5 7 L11.5 13 L16 4 L20.5 13 L27 7 L29 19 Z" fill="#fbbf24" stroke="#92400e" strokeWidth="1.2" strokeLinejoin="round" />
+                <rect x="4" y="19" width="24" height="3.2" rx="1.6" fill="#f59e0b" />
+                <circle cx="16" cy="4" r="2" fill="#fef08a" />
+                <circle cx="5" cy="7" r="1.6" fill="#fef08a" />
+                <circle cx="27" cy="7" r="1.6" fill="#fef08a" />
+              </svg>
+            )}
           </span>
           <span className="ps-brand__text">
             <strong>
               PokeShop
               {xmas && <span className="ps-brand__xmas-pill">🎄 {CHRISTMAS_DISCOUNT_PERCENT}% SALE</span>}
+              {ny && <span className="ps-brand__ny-pill">✦ 2027 {NEWYEAR_DISCOUNT_PERCENT}% SALE</span>}
             </strong>
             <small>JAPAN TCG STORE</small>
           </span>

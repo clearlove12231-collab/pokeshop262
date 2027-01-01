@@ -21,14 +21,28 @@ export const PARTNER_URL = "https://www.tiktok.com/@popyaa3838";
  */
 export const SOLD_OUT_GROUPS = new Set(["pokemon-other", "pokemon-bulk"]);
 
+/** Additional stock added to every purchasable in-stock offer. */
+export const EXTRA_STOCK_PER_OFFER = 200;
+
 /** An offer as the source renders it when out of stock: "품절", price kept, no quantity stepper. */
 function soldOutOffer(offer: Offer): Offer {
   return { ...offer, stockState: "out", stockText: "품절", action: "unavailable", actionKind: "empty", max: 0 };
 }
 
+function boostOfferStock(offer: Offer): Offer {
+  if (offer.stockState !== "in" || offer.actionKind !== "qty" || offer.max <= 0) return offer;
+  const max = offer.max + EXTRA_STOCK_PER_OFFER;
+  const stockText = /\d+/.test(offer.stockText) ? `재고 ${max}개` : offer.stockText;
+  return { ...offer, max, stockText };
+}
+
 function applyProduct(product: Product): Product {
-  if (!SOLD_OUT_GROUPS.has(product.group)) return product;
-  return { ...product, stockTotal: 0, offers: product.offers.map(soldOutOffer) };
+  if (SOLD_OUT_GROUPS.has(product.group)) {
+    return { ...product, stockTotal: 0, offers: product.offers.map(soldOutOffer) };
+  }
+  const offers = product.offers.map(boostOfferStock);
+  const stockTotal = offers.reduce((sum, o) => sum + (o.stockState === "in" ? o.max : 0), 0);
+  return { ...product, stockTotal, offers };
 }
 
 const SPOTLIGHT_NAME = "30th CELEBRATION 부스터 박스 한국판 포켓몬 카드";

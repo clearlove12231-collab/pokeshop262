@@ -3,6 +3,7 @@ import "./reviews.css";
 import "./clone.css";
 import "../remodel.css";
 import "../christmas.css";
+import "../newyear.css";
 import { Fragment } from "react";
 import { SiteChrome } from "../SiteChrome";
 import { RsStars } from "../stars";

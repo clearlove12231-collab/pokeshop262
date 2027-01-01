@@ -1,9 +1,11 @@
 /* eslint-disable @next/next/no-img-element */
 import { CHRISTMAS_DISCOUNT_PERCENT, CHRISTMAS_PERIOD_LABEL, isChristmasSaleActive } from "./christmas";
+import { NEWYEAR_DISCOUNT_PERCENT, NEWYEAR_PERIOD_LABEL, isNewYearSaleActive } from "./newyear";
 import { INQUIRY_URL, INSTAGRAM_URL, PARTNER_URL } from "./shop";
 
 export function SiteFooter() {
   const xmas = isChristmasSaleActive();
+  const ny = isNewYearSaleActive();
   return (
     <footer className="ps-footer" aria-label="스토어 안내">
       <div className="ps-footer__inner">
@@ -12,6 +14,14 @@ export function SiteFooter() {
             <span>🎄 즐거운 크리스마스 보내세요! PokeShop 홀리데이 이벤트 진행 중</span>
             <span>
               <strong>전품목 {CHRISTMAS_DISCOUNT_PERCENT}% 자동 할인</strong> · {CHRISTMAS_PERIOD_LABEL} (1주일간)
+            </span>
+          </div>
+        )}
+        {ny && (
+          <div className="ps-footer-ny">
+            <span>🎊 2027년 새해 복 많이 받으세요! PokeShop 신년 특별 이벤트 진행 중</span>
+            <span>
+              <strong>전품목 {NEWYEAR_DISCOUNT_PERCENT}% 자동 할인</strong> · {NEWYEAR_PERIOD_LABEL} (1주일간)
             </span>
           </div>
         )}

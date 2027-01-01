@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 import "./spotlight.css";
 import { CHRISTMAS_DISCOUNT_PERCENT, isChristmasSaleActive } from "../christmas";
+import { NEWYEAR_DISCOUNT_PERCENT, isNewYearSaleActive } from "../newyear";
 import { formatWon, offerPrice } from "../price";
 import { SPOTLIGHT_BANNER_IMG, SPOTLIGHT_PRODUCT } from "../shop";
 import { useStore } from "../store";
@@ -18,6 +19,7 @@ export function Spotlight() {
   const price = offerPrice(product, offer);
   const qty = qtyFor(offer.variantId);
   const xmas = isChristmasSaleActive();
+  const ny = isNewYearSaleActive();
   const badges = [...(product.promoBadges ?? []), offer.label];
 
   const add = () => {
@@ -43,6 +45,7 @@ export function Spotlight() {
       <div className="sst-spot__body">
         <div className="sst-spot__badges">
           {xmas && <span className="sst-spot__badge ps-spot-xmas-badge">🎄 크리스마스 {CHRISTMAS_DISCOUNT_PERCENT}% OFF</span>}
+          {ny && <span className="sst-spot__badge ps-spot-ny-badge">✦ 새해 {NEWYEAR_DISCOUNT_PERCENT}% OFF</span>}
           {badges.map((badge, i) => (
             <span key={badge} className={i === 0 ? "sst-spot__badge sst-spot__badge--best" : "sst-spot__badge"}>
               {badge}

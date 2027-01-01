@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import pokemonData from "../data/quick-order.json";
 import onePieceData from "../data/quick-order-onepiece.json";
 import { ChristmasHero } from "../ChristmasHero";
+import { NewYearHero } from "../NewYearHero";
 import { FAMILIES, type Family } from "../families";
 import { useFamily } from "../family-context";
 import { formatPrice } from "../price";
@@ -378,6 +379,7 @@ export function QuickOrder() {
         <div className="sst-qo__layout">
           <div className="sst-qo__main">
             <ChristmasHero />
+            <NewYearHero />
             <div className="sst-qo__tabs sst-qo__tabs--family" role="tablist" data-qo-family-tabs="" data-sst-fade="1">
               {FAMILIES.map((f) => (
                 <button

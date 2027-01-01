@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { CHRISTMAS_DISCOUNT_PERCENT, isChristmasSaleActive } from "../christmas";
+import { NEWYEAR_DISCOUNT_PERCENT, isNewYearSaleActive } from "../newyear";
 import { CURRENCY_SYMBOL, formatAmount, offerPrice, type OfferPrice as Price } from "../price";
 import { RsStars } from "../stars";
 import { useStore } from "../store";
@@ -46,11 +47,14 @@ function formatReleaseDate(text?: string): string {
 
 function Badges({ product, onSale }: { product: Product; onSale: boolean }) {
   const xmas = isChristmasSaleActive();
+  const ny = isNewYearSaleActive();
+  const promoActive = xmas || ny;
   const hasPriced = product.offers.some((o) => o.priceState === "priced");
   if (product.preorder) {
     return (
       <span className="sst-qo__badges">
         {xmas && hasPriced && <span className="sst-qo__badge ps-xmas-badge">🎄 {CHRISTMAS_DISCOUNT_PERCENT}% OFF</span>}
+        {ny && hasPriced && <span className="sst-qo__badge ps-ny-badge">✦ {NEWYEAR_DISCOUNT_PERCENT}% OFF</span>}
         <span className="sst-qo__badge sst-qo__badge--pre">예약 주문 · 발송 예정일 {formatReleaseDate(product.releaseText)}</span>
       </span>
     );
@@ -59,12 +63,13 @@ function Badges({ product, onSale }: { product: Product; onSale: boolean }) {
   return (
     <span className="sst-qo__badges">
       {xmas && hasPriced && inStock && <span className="sst-qo__badge ps-xmas-badge">🎄 {CHRISTMAS_DISCOUNT_PERCENT}% OFF</span>}
+      {ny && hasPriced && inStock && <span className="sst-qo__badge ps-ny-badge">✦ {NEWYEAR_DISCOUNT_PERCENT}% OFF</span>}
       {product.promoBadges?.map((badge) => (
         <span key={badge} className="sst-qo__badge sst-qo__badge--promo">
           {badge}
         </span>
       ))}
-      {onSale && !xmas && <span className="sst-qo__badge sst-qo__badge--sale">세일</span>}
+      {onSale && !promoActive && <span className="sst-qo__badge sst-qo__badge--sale">세일</span>}
       {product.hot && <span className="sst-qo__badge sst-qo__badge--hot">인기</span>}
       {inStock ? (
         <span className="sst-qo__badge sst-qo__badge--in">재고 있음</span>

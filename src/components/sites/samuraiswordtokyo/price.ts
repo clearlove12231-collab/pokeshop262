@@ -10,6 +10,7 @@
  */
 import { applyChristmasDiscountWon, isChristmasSaleActive } from "./christmas";
 import type { Family } from "./families";
+import { applyNewYearDiscountWon, isNewYearSaleActive } from "./newyear";
 import type { Offer, Product } from "./types";
 
 /** JPY → KRW rate (open.er-api.com, updated 2026-11-04 00:02 UTC: 1 JPY = 8.488834 KRW). */
@@ -101,17 +102,23 @@ function baseOfferPrice(product: Product, offer: Offer): OfferPrice | null {
   return regular && regular !== pay ? { pay, regular } : { pay };
 }
 
+function applySeasonalPromoWon(won: number): number | null {
+  if (isNewYearSaleActive()) return applyNewYearDiscountWon(won);
+  if (isChristmasSaleActive()) return applyChristmasDiscountWon(won);
+  return null;
+}
+
 /**
  * Price shown for an offer, or null when the source shows none ("ASK" / missing).
  * A no-shrink offer is priced from the same product's sealed offer: its paid
  * price minus NOSHRINK_DISCOUNT, rounded to ROUND_STEP, always below the sealed price.
- * During the Christmas sale window, applies an additional 10% discount across all items.
+ * During an active seasonal sale window (Christmas / New Year), applies the 10% discount.
  */
 export function offerPrice(product: Product, offer: Offer): OfferPrice | null {
   const base = baseOfferPrice(product, offer);
   if (!base) return null;
-  if (!isChristmasSaleActive()) return base;
-  const discounted = applyChristmasDiscountWon(base.pay);
+  const discounted = applySeasonalPromoWon(base.pay);
+  if (discounted === null) return base;
   const regular = base.regular && base.regular > discounted ? base.regular : base.pay;
   return regular !== discounted ? { pay: discounted, regular } : { pay: discounted };
 }
@@ -129,5 +136,6 @@ export function formatWon(won: number): string {
 /** Full label for a source price in yen at a game tab's shop prices, e.g. ¥10,000 → ₩100,000 (Pokemon). */
 export function formatPrice(yen: number, family: Family): string {
   const won = familyWon(yen, family);
-  return formatWon(isChristmasSaleActive() ? applyChristmasDiscountWon(won) : won);
+  const promoWon = applySeasonalPromoWon(won);
+  return formatWon(promoWon !== null ? promoWon : won);
 }
